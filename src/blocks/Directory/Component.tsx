@@ -82,7 +82,7 @@ export async function DirectoryBlock({ source }: { source: Source }) {
             <img src={imgUrl(p.logo)!} alt={imgAlt(p.logo, p.name)} className="w-full rounded-lg object-cover" />
           ) : null}
           <div className="sm:col-span-2">
-            <h3 className="font-display text-2xl text-primary">{p.name}</h3>
+            <h2 className="m-0 text-2xl">{p.name}</h2>
             {p.description ? <RichText data={p.description} className="mt-2 space-y-3" /> : null}
             {p.host || p.contact ? (
               <p className="mt-2 text-muted-foreground text-sm">
@@ -91,7 +91,7 @@ export async function DirectoryBlock({ source }: { source: Source }) {
             ) : null}
             {p.link ? (
               <a href={p.link} className="mt-2 inline-block text-primary underline">
-                Visit website
+                Visit the {p.name} website
               </a>
             ) : null}
           </div>

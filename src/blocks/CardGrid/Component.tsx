@@ -63,7 +63,7 @@ export function CardGridBlock({ heading, intro, columns, cards }: Props) {
                     <HugeiconsIcon icon={icon} size={26} aria-hidden="true" />
                   </div>
                 ) : null}
-                <CardTitle role="heading" aria-level={3} className="font-heading text-xl">
+                <CardTitle role="heading" aria-level={heading ? 3 : 2} className="font-heading text-xl">
                   {card.title}
                 </CardTitle>
               </CardHeader>
