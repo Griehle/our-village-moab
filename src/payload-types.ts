@@ -294,7 +294,7 @@ export interface HeroBlock {
 export interface Media {
   id: number;
   /**
-   * Describe the image for people who cannot see it.
+   * Describe what the photo shows, as you would to someone on the phone. Example: "Children feeding goats at the farm". Do not start with "Photo of".
    */
   alt: string;
   updatedAt: string;

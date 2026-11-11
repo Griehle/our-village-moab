@@ -2,6 +2,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 
+import { NewTabHint } from '@/components/NewTabHint'
+
 type Item = { label: string; href: string; external: boolean }
 
 async function getItems(): Promise<Item[]> {
@@ -40,6 +42,7 @@ export async function SiteHeader() {
                   {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 >
                   {item.label}
+                  {item.external ? <NewTabHint /> : null}
                 </a>
               </li>
             ))}
@@ -64,6 +67,7 @@ export async function SiteHeader() {
                     {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   >
                     {item.label}
+                    {item.external ? <NewTabHint /> : null}
                   </a>
                 </li>
               ))}

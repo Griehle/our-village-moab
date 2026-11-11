@@ -14,6 +14,7 @@ import path from 'path'
 import { getPayload } from 'payload'
 
 import config from '../../src/payload.config'
+import altText from './alt-text.json'
 import images from './images.json'
 
 // Safety: this script rewrites page content. Against anything but the local database it must be confirmed.
@@ -44,6 +45,12 @@ const h = (tag: 'h2' | 'h3' | 'h4', text: string) => ({
 const a = (text: string, url: string) => ({
   type: 'link', version: 3, format: '', indent: 0, direction: 'ltr',
   fields: { linkType: 'custom', url, newTab: url.startsWith('http') }, children: [t(text)],
+})
+const ul = (...items: string[]) => ({
+  type: 'list', listType: 'bullet', tag: 'ul', start: 1, version: 1, format: '', indent: 0, direction: 'ltr',
+  children: items.map((text, i) => ({
+    type: 'listitem', value: i + 1, version: 1, format: '', indent: 0, direction: 'ltr', children: [t(text)],
+  })),
 })
 const doc = (...nodes: object[]) => ({
   root: { type: 'root', format: '', indent: 0, version: 1, direction: 'ltr', children: nodes },
@@ -266,8 +273,8 @@ await page('our-animals', 'Our Animals', [
 
 await page('cfa', 'CFA Market', [
   content(col('full', [
-    h('h3', 'Community Food Access / Community Funded Agriculture'),
-    h('h3', 'Order Weekly • Eat Seasonally • Support Local'),
+    h('h2', 'Community Food Access / Community Funded Agriculture'),
+    h('h2', 'Order Weekly • Eat Seasonally • Support Local'),
     h('h2', 'May 28th - October 15th'),
     h('h3', 'Thursdays 6 pm - 7pm'),
   ])),
@@ -278,7 +285,7 @@ await page('cfa', 'CFA Market', [
     p('Pickup Time: Thursdays, 6:00–7:00 PM at Tex’s Riverway’s next door to OVCC @ 721 N 500 W, Moab'),
     p('Bring Your Own Bag to transfer your produce'),
   ]), col('half', [
-    h('h4', 'Choose your pricing tier - Sliding Scale / Donation Based (Please select the level that best fits your family)'),
+    h('h3', 'Choose your pricing tier - Sliding Scale / Donation Based (Please select the level that best fits your family)'),
     p('TIER 3 (Income over $100,000)'), p('Full Basket — $60'), p('Half Basket — $30'),
     p('TIER 2 ($50,000 – $100,000)'), p('Full Basket — $40'), p('Half Basket — $20'),
     p('TIER 1 (Under $50,000)'), p('Full Basket — $20'), p('Half Basket — $10'),
@@ -296,11 +303,11 @@ await page('our-days', 'Our Days', [await gallery('our-days', 0, undefined, 'mas
 await page('events', 'Events at The Farm', [
   await gallery('events', 0, 1),
   content(col('full', [
-    h('h3', 'July'), p('All programming temporarily on hold due to COVID-19'),
-    h('h3', 'August'),
+    h('h2', 'July'), p('All programming temporarily on hold due to COVID-19'),
+    h('h2', 'August'),
     p('All programming temporarily on hold due to COVID-19'),
     p('We are extremely grateful to our amazing volunteers that kept the farm in good order and ready for when programming can resume!'),
-    h('h3', 'September'),
+    h('h2', 'September'),
     p('We are thrilled to welcome back the families of Our Village with COVID Polices in place to bring us back together and safe!'),
     p('C.A.R.E.S. Community Support Workshop'),
     p('Tues. Sept 1 6-8 p.m.'),
@@ -328,7 +335,7 @@ await page('contact', 'Contact', [
 await page('donate', 'Donate', [
   await gallery('donate', 0),
   content(col('full', [
-    h('h4', 'Make a donation.'),
+    h('h2', 'Make a donation.'),
     h('h2', 'Your contribution helps supports the ongoing projects and programs.'),
   ])),
   cta('Give today', undefined, [{ label: 'Donation options', url: '/donation' }]),
@@ -336,13 +343,13 @@ await page('donate', 'Donate', [
           col('half', [h('h3', '“A single act of kindness throws out roots in all directions, and the roots spring up and make new trees.”'), p('– Amelia Earhart')])),
 ])
 
-await page('donation', 'Donate', [
+await page('donation', 'Donation options', [
   content(col('full', [
-    h('h3', 'Via PayPal'),
+    h('h2', 'Via PayPal'),
     p(a('Link to our PayPal site', 'https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=3FGDX7UBWEMLQ&source=url')),
-    h('h3', 'Via FundHero'),
+    h('h2', 'Via FundHero'),
     p(a('Donate through FundHero', 'https://donate.fundhero.io/ourvillage')),
-    h('h3', 'Via Mail'),
+    h('h2', 'Via Mail'),
     p('Send via USPS'), p('Our Village Community Center /OVCC'), p('721 N 500 W, Moab, UT 84532'),
     p('Checks payable to: Our Village Community Center'),
   ])),
@@ -350,8 +357,55 @@ await page('donation', 'Donate', [
 
 await page('impact', '2025 Impact Report', [
   await gallery('impact', 0),
+  // The report is two images, so its words are repeated here as text for screen readers and search.
+  content(col('full', [
+    h('h2', 'Our Village Community Center: 2025 Impact Report'),
+    p('Our Village is dedicated to fostering deep, meaningful, multigenerational connections in the Moab Valley.'),
+    p('In 2025, hundreds of people, and dozens of little ones, benefitted from the care & connection found in abundance at Our Village.'),
+    p('Rooted in love - growing in Moab.'),
+    h('h2', '2025 Achievements'),
+    h('h3', 'Early Learning: 147 kiddos'),
+    ul('18 afterschool kindercare participants', '30 preschoolers', '99 summer camp participants', '158 days of outdoor farm school'),
+    h('h3', 'Family Support: 75 families'),
+    ul('5 Family Festivals & Events', '7 Prenatal & Postpartum Meet-Ups', '10 Fridays on the Farm', '37 Body Safety Education Classes'),
+    h('h3', 'Food Distribution: 33,680 lbs'),
+    ul('33,680 lbs of food distributed across Grand, San Juan & Emery Counties', '11 local farmers', '23 local distribution sites', '300 Moab locals served weekly by the seasonal Free Market'),
+    h('h2', 'Thank you!'),
+    p('In 2025, Our Village Community Center celebrated its 7th birthday. With support from generous supporters near and far, we raised over $94,000 during our anniversary campaign. Thank you for believing in our mission and trusting our vision!'),
+  ])),
   cta('Foster continued abundance by making a donation today!', undefined, [{ label: 'Donate', url: '/donation' }]),
 ])
+
+await page('accessibility', 'Accessibility Statement', [
+  content(col('full', [
+    p('Our Village Community Center wants everyone in our community to be able to use this website, including people who use screen readers, keyboards, voice control, magnification or other assistive tools.'),
+    h('h2', 'Our goal'),
+    p('We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA. We check every page for these things:'),
+    ul(
+      'Every page has its own title and a clear heading structure.',
+      'Everything works with a keyboard alone, with a visible highlight showing where you are, and a "Skip to main content" link at the top.',
+      'Photos have text descriptions.',
+      'Text is easy to read against its background, and the site works when text is enlarged or the screen is small.',
+      'Links that open a new tab say so.',
+    ),
+    h('h2', 'Tell us about a problem'),
+    p('If something on this site is hard to use, or you need information in another form, please tell us and we will do our best to help.'),
+    p('Phone: 435/260-0294'),
+    p('Email: ', a('ourvillagemoab@gmail.com', 'mailto:ourvillagemoab@gmail.com')),
+    p('Visit us: 721 N 500 W, Moab, UT 84532. Tuesday, Wednesday, Thursday 9 am - 2 pm.'),
+    h('h2', 'Outside links'),
+    p('Our donation pages, market ordering and social media pages are run by other companies. Their accessibility is up to them, and you can always contact us to give or order another way.'),
+    p('This statement was last reviewed on November 11, 2026.'),
+  ])),
+])
+
+// ---------- photo descriptions (WCAG 1.1.1) ----------
+// Replace the placeholder text on every photo with a real description. Keyed by file name, so it works in any database.
+for (const [base, alt] of Object.entries(altText as Record<string, string>)) {
+  const found = await payload.find({ collection: 'media', where: { filename: { like: base } }, limit: 5, depth: 0 })
+  const doc_ = found.docs.find((d: any) => String(d.filename).replace(/\.[^.]+$/, '') === base)
+  if (doc_ && (doc_ as any).alt !== alt) await payload.update({ collection: 'media', id: doc_.id, data: { alt } })
+}
 
 // ---------- menu (same links, same order as the old site) ----------
 const menu: [string, string][] = [

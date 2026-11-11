@@ -21,7 +21,7 @@ export function CallToActionBlock({ heading, text, links }: Props) {
               key={link.id ?? i}
               asChild
               className={cn(
-                'h-11 px-6 text-base no-underline',
+                'h-11 px-6 text-base no-underline focus-visible:outline-solid focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:ring-0',
                 // The first button is the main action: gold. The rest are quieter.
                 i === 0
                   ? 'bg-accent text-accent-foreground hover:bg-accent/90'

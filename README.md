@@ -38,6 +38,8 @@ What it could not capture is listed in [docs/missing-content.md](docs/missing-co
 ## Notes
 
 - **Roles:** Admins manage users, Site Settings and Redirects. Editors edit content, including the Menu.
+- **Accessibility:** the site targets WCAG 2.1 AA. Run `bun run a11y` (with the site running) after visual changes;
+  details, and guidance for staff, are in [docs/accessibility.md](docs/accessibility.md).
 - **Theme:** colors and fonts are tokens at the top of `src/app/(frontend)/styles.css`.
 - **Media:** stored on disk in `media/` locally. Set the `R2_*` variables to use Cloudflare R2 instead.
 - **Production:** Vercel with a Neon Postgres database and Cloudflare R2 for photos. Ready to deploy;

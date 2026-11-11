@@ -2,6 +2,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 
+import { NewTabHint } from '@/components/NewTabHint'
+
 export async function SiteFooter() {
   const payload = await getPayload({ config: configPromise })
   const settings = await payload.findGlobal({ slug: 'site-settings' })
@@ -28,11 +30,13 @@ export async function SiteFooter() {
             {social?.facebook ? (
               <a href={social.facebook} target="_blank" rel="noopener noreferrer">
                 Facebook
+                <NewTabHint />
               </a>
             ) : null}
             {social?.instagram ? (
               <a href={social.instagram} target="_blank" rel="noopener noreferrer">
                 Instagram
+                <NewTabHint />
               </a>
             ) : null}
           </p>
@@ -45,11 +49,17 @@ export async function SiteFooter() {
               <li key={l.id ?? l.url}>
                 <a href={l.url} target="_blank" rel="noopener noreferrer">
                   {l.label}
+                  <NewTabHint />
                 </a>
               </li>
             ))}
           </ul>
         </section>
+      </div>
+      <div className="border-t border-border">
+        <p className="mx-auto max-w-6xl px-4 py-4 text-sm sm:px-6">
+          <a href="/accessibility">Accessibility statement</a>
+        </p>
       </div>
     </footer>
   )
