@@ -1,0 +1,46 @@
+# `docker compose up` runs the whole site: http://localhost:3100 (admin at /admin).
+# `docker compose up -d db` runs only Postgres, for working with `bun dev` on your own machine.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: sh -c "bun install && bun run dev -- -H 0.0.0.0"
+    ports:
+      - '3100:3000'
+    env_file: .env
+    environment:
+      # Inside Docker the database host is the service name, not localhost.
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/our_village
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3100
+      WATCHPACK_POLLING: 'true'
+    volumes:
+      - .:/app
+      # Keep Linux-built dependencies apart from your Mac's.
+      - node_modules:/app/node_modules
+      - next_cache:/app/.next
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: our_village
+    ports:
+      - '5442:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d our_village']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  node_modules:
+  next_cache:

@@ -1,0 +1,64 @@
+import configPromise from '@payload-config'
+import { draftMode } from 'next/headers'
+import { notFound, redirect } from 'next/navigation'
+import { RenderBlocks } from 'payload-page-layout/rsc'
+import { getPayload } from 'payload'
+import React from 'react'
+
+import { CallToActionBlock } from '@/blocks/CallToAction/Component'
+import { DirectoryBlock } from '@/blocks/Directory/Component'
+import { MediaBlock } from '@/blocks/MediaBlock/Component'
+
+export const dynamic = 'force-dynamic'
+
+type Args = { params: Promise<{ slug?: string[] }> }
+
+export default async function Page({ params }: Args) {
+  const { slug } = await params
+  const pageSlug = slug?.join('/') || 'home'
+  // The front page lives at "/", never at "/home".
+  if (slug?.join('/') === 'home') redirect('/')
+  const { isEnabled: draft } = await draftMode()
+  const payload = await getPayload({ config: configPromise })
+
+  const result = await payload.find({
+    collection: 'pages',
+    where: { slug: { equals: pageSlug } },
+    draft,
+    depth: 2,
+    limit: 1,
+    pagination: false,
+  })
+
+  const page = result.docs[0]
+  if (!page) {
+    // Not a page: maybe staff set up a redirect for this address.
+    const redirects = await payload.find({
+      collection: 'redirects',
+      where: { from: { equals: `/${pageSlug}` } },
+      limit: 1,
+      depth: 1,
+    })
+    const to = redirects.docs[0]?.to
+    if (to?.type === 'custom' && to.url) redirect(to.url)
+    if (to?.type === 'reference' && typeof to.reference?.value === 'object') {
+      const target = to.reference.value as { slug?: string }
+      if (target.slug) redirect(target.slug === 'home' ? '/' : `/${target.slug}`)
+    }
+    notFound()
+  }
+
+  return (
+    <article>
+      <h1 className="font-display mb-6 text-4xl text-brand">{page.title}</h1>
+      <RenderBlocks
+        blocks={page.layout as never}
+        blockComponents={{
+          cta: CallToActionBlock as never,
+          mediaBlock: MediaBlock as never,
+          directory: DirectoryBlock as never,
+        }}
+      />
+    </article>
+  )
+}
