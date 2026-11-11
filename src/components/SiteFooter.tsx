@@ -8,8 +8,8 @@ export async function SiteFooter() {
   const { contact, social, donationLinks } = settings
 
   return (
-    <footer className="bg-surface-alt mt-16">
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:grid-cols-3">
+    <footer className="bg-secondary mt-16">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
         <section>
           <h2 className="!mt-0 text-xl">Visit us</h2>
           {contact?.address ? <p className="whitespace-pre-line">{contact.address}</p> : null}

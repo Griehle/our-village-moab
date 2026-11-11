@@ -9,7 +9,8 @@ type Item = {
 export function MediaBlock({ images }: { images?: Item[] | null }) {
   if (!images?.length) return null
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    // Two photos share the row; more than two fill three across.
+    <div className={`grid gap-4 ${images.length === 1 ? '' : images.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
       {images.map((item, i) => {
         if (typeof item.image !== 'object' || !item.image.url) return null
         return (
@@ -20,11 +21,11 @@ export function MediaBlock({ images }: { images?: Item[] | null }) {
               alt={item.image.alt ?? ''}
               width={item.image.width ?? undefined}
               height={item.image.height ?? undefined}
-              className="w-full rounded-lg object-cover"
+              className="aspect-[4/3] w-full rounded-2xl object-cover"
               loading="lazy"
             />
             {item.caption ? (
-              <figcaption className="mt-1 text-sm text-muted">{item.caption}</figcaption>
+              <figcaption className="mt-1 text-sm text-muted-foreground">{item.caption}</figcaption>
             ) : null}
           </figure>
         )

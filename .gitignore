@@ -50,4 +50,4 @@ node_modules/
 /playwright/.cache/
 
 # Port script cache
-scripts/port/.media-map.json
+scripts/port/.media-map*.json
