@@ -1,37 +1,90 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 /* Tailwind does not scan node_modules; point it at the layout package. */
 @source "../../../node_modules/payload-page-layout/src";
 
 /*
- * Design tokens. The redesign changes only this block.
- * Colors and fonts are used everywhere through these names (bg-brand, text-muted, font-display).
+ * DESIGN TOKENS: a redesign should only need to change this block (and the two fonts in layout.tsx).
+ * These are the standard shadcn/ui variable names, so every shadcn component picks them up.
+ *   primary   = the brand color (buttons, headings)
+ *   accent    = a warm highlight for the main call to action
+ *   secondary = soft background bands
  */
-@theme {
-  --color-brand: #2f5d50;
-  --color-brand-contrast: #ffffff;
-  --color-surface: #ffffff;
-  --color-surface-alt: #f3f1ea;
-  --color-ink: #1f2933;
-  --color-muted: #5f6b76;
-
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
-  --font-display: ui-serif, Georgia, serif;
+:root {
+  --background: #fbf9f4;
+  --foreground: #1f2a24;
+  --card: #ffffff;
+  --card-foreground: #1f2a24;
+  --popover: #ffffff;
+  --popover-foreground: #1f2a24;
+  --primary: #2f5d50;
+  --primary-foreground: #ffffff;
+  --secondary: #efe9da;
+  --secondary-foreground: #2b3a33;
+  --muted: #f1ede3;
+  --muted-foreground: #5b655f;
+  --accent: #e9b44c;
+  --accent-foreground: #2a2108;
+  --destructive: #c2410c;
+  --border: #e3dccb;
+  --input: #e3dccb;
+  --ring: #2f5d50;
+  --radius: 0.875rem;
 }
 
-body {
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+/* Maps the variables above to Tailwind classes (bg-primary, text-muted-foreground, rounded-lg ...). */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* The font variables are set by next/font in layout.tsx. */
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-serif, Georgia, serif;
+  --font-heading: var(--font-heading), ui-serif, Georgia, serif;
 }
 
-/* Base typography. Tailwind resets headings and paragraphs, so set them back once here. */
 @layer base {
-  h1 { font-family: var(--font-display); font-size: 2.25rem; line-height: 1.2; color: var(--color-brand); }
-  h2 { font-family: var(--font-display); font-size: 1.75rem; line-height: 1.25; color: var(--color-brand); margin: 1.5rem 0 0.5rem; }
-  h3 { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.3; margin: 1.25rem 0 0.5rem; }
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  /* Tailwind resets headings and paragraphs; set them back once here. */
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  h1 { font-size: 2.5rem; line-height: 1.1; color: var(--primary); }
+  h2 { font-size: 1.9rem; line-height: 1.2; color: var(--primary); margin: 1.5rem 0 0.75rem; }
+  h3 { font-size: 1.35rem; line-height: 1.3; margin: 1.25rem 0 0.5rem; }
   h4 { font-weight: 600; font-size: 1.1rem; margin: 1rem 0 0.5rem; }
-  p { margin: 0 0 0.75rem; line-height: 1.6; }
-  a { color: var(--color-brand); text-decoration: underline; }
+  p { margin: 0 0 0.75rem; line-height: 1.65; }
+  a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
   img { max-width: 100%; height: auto; }
 }

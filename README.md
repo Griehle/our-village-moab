@@ -40,4 +40,7 @@ What it could not capture is listed in [docs/missing-content.md](docs/missing-co
 - **Roles:** Admins manage users, Site Settings and Redirects. Editors edit content, including the Menu.
 - **Theme:** colors and fonts are tokens at the top of `src/app/(frontend)/styles.css`.
 - **Media:** stored on disk in `media/` locally. Set the `R2_*` variables to use Cloudflare R2 instead.
-- **Production:** Vercel with a Neon Postgres database. Not deployed yet.
+- **Production:** Vercel with a Neon Postgres database and Cloudflare R2 for photos. Ready to deploy;
+  the steps are in [docs/deploy.md](docs/deploy.md). Not deployed yet.
+- **Database changes:** after changing a collection or block, run `bunx payload migrate:create <name>` and commit the
+  new file in `src/migrations/`. Production applies migrations on every deploy.

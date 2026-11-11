@@ -8,6 +8,7 @@
  * Text below was copied from the live pages; image URLs come from images.json.
  * Photos get placeholder alt text. Staff should replace it in the admin.
  */
+import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 import { getPayload } from 'payload'
@@ -15,9 +16,18 @@ import { getPayload } from 'payload'
 import config from '../../src/payload.config'
 import images from './images.json'
 
+// Safety: this script rewrites page content. Against anything but the local database it must be confirmed.
+const dbUrl = process.env.DATABASE_URL || ''
+const isLocal = /@(localhost|127\.0\.0\.1|db)[:/]/.test(dbUrl)
+if (!isLocal && process.env.PORT_CONFIRM_REMOTE !== 'yes') {
+  console.error('DATABASE_URL is not a local database. To import into it anyway, run again with PORT_CONFIRM_REMOTE=yes.')
+  process.exit(1)
+}
+
 const payload = await getPayload({ config })
 const here = path.dirname(new URL(import.meta.url).pathname)
-const mapFile = path.join(here, '.media-map.json')
+// The cache of already-uploaded photos is per database, so ids from one database are never used in another.
+const mapFile = path.join(here, `.media-map.${crypto.createHash('sha1').update(dbUrl).digest('hex').slice(0, 10)}.json`)
 const mediaMap: Record<string, number> = fs.existsSync(mapFile)
   ? JSON.parse(fs.readFileSync(mapFile, 'utf8'))
   : {}
@@ -46,11 +56,22 @@ async function media(url: string, alt: string): Promise<number> {
     const found = await payload.find({ collection: 'media', where: { id: { equals: cached } }, limit: 1 })
     if (found.docs[0]) return cached
   }
+  const name = decodeURIComponent(url.split('/').pop() || 'image.jpg').replace(/[+\s]+/g, '_')
+  // Already uploaded under this name (Payload stores photos as .webp)? Reuse it instead of uploading again.
+  const base = name.replace(/\.[^.]+$/, '')
+  const existing = await payload.find({
+    collection: 'media', where: { filename: { like: base } }, limit: 5, depth: 0,
+  })
+  const same = existing.docs.find((d: any) => String(d.filename).replace(/\.[^.]+$/, '') === base)
+  if (same) {
+    mediaMap[url] = same.id as number
+    fs.writeFileSync(mapFile, JSON.stringify(mediaMap, null, 1))
+    return same.id as number
+  }
   const res = await fetch(`${url}?format=2500w`)
   if (!res.ok) throw new Error(`Download failed ${res.status}: ${url}`)
   const data = Buffer.from(await res.arrayBuffer())
   const mimetype = res.headers.get('content-type')?.split(';')[0] || 'image/jpeg'
-  const name = decodeURIComponent(url.split('/').pop() || 'image.jpg').replace(/[+\s]+/g, '_')
   const doc = await payload.create({
     collection: 'media',
     data: { alt },
@@ -169,11 +190,11 @@ await payload.updateGlobal({
 // ---------- page layout builders ----------
 const col = (size: string, nodes: object[]) => ({ size, richText: doc(...nodes) })
 const content = (...columns: object[]) => ({ blockType: 'content', columns })
-const gallery = async (page: keyof typeof images, from: number, to?: number) => {
+const gallery = async (page: keyof typeof images, from: number, to?: number, layout: 'grid' | 'masonry' = 'grid') => {
   const urls = (images as any)[page].slice(from, to)
   const items = []
   for (const url of urls) items.push({ image: await media(url, PHOTO_ALT) })
-  return { blockType: 'mediaBlock', images: items }
+  return { blockType: 'mediaBlock', layout, images: items }
 }
 const cta = (heading: string, text: string | undefined, links: { label: string; url: string }[]) => ({
   blockType: 'cta', heading, text, links,
@@ -185,20 +206,41 @@ async function page(slug: string, title: string, layout: object[]) {
 }
 
 await page('home', 'Building a Lifelong Love of Learning, Health and Sustainability', [
-  await gallery('home', 0, 1),
-  content(
-    col('oneThird', [h('h2', 'Mission'), p('As stewards of the land, Our Village Community Center cultivates togetherness and life-long learning for all ages.')]),
-    col('oneThird', [h('h2', 'Our Vision'), p('A sustainable healthy community through a new paradigm of intergenerational connections.')]),
-    col('oneThird', [h('h2', 'Goals'), p('We strive for a village-like, diverse atmosphere where the community comes to learn various skills and experience nature firsthand.')]),
-  ),
-  content(col('full', [h('h3', '“We will use the land to teach local ecology and how we can work to preserve it.”'), p('ANNIE THOMAS | EXECUTIVE DIRECTOR')])),
-  content(col('full', [h('h2', 'Our Programs')])),
-  content(
-    col('oneQuarter', [h('h4', 'Family Support/Early Childhood'), p('We offer new parents support and give them vital family skills during the key prevention years 0-5. We offer a variety of important family programs such as parenting classes, nutrition support, parent and child classes, etc. This provides parents a space to make community connections that build a bridge of continued support and connection to resources through all stages of childhood through adulthood.')]),
-    col('oneQuarter', [h('h4', 'Elders'), p('We invite the elders of our community to offer their skills and knowledge, not just to the youth, but to all of us here at Our Village Community Center. We recognize the great gifts our senior citizens have to pass along through their life long journey and lessons. We offer a place for them to teach these skills: woodworking, farming, basket making, pottery, beekeeping, oral storytelling, etc. Here at Our Village they have a space to be active and contributing members of our community and share their wisdom and skills in a nurturing and loving atmosphere.')]),
-    col('oneQuarter', [h('h4', 'Youth'), p('We provide a safe space for community youth to gather and connect. A place where one can learn practical life skills and hands-on activities: textiles, woodworking, music, yoga, cooking, theater, childcare, animal care, gardening, etc. Our focus is to build healthy relationships with our youth. We aim to teach/mentor life skills and following tasks through to completion.')]),
-    col('oneQuarter', [h('h4', 'Land & Farm'), p('Stewards of our lands: community members help keep the farm running. They help with the farm animals, the orchard, and with projects around the farm. We host family work parties and seasonal gatherings/festivals.')]),
-  ),
+  {
+    blockType: 'hero',
+    image: await img('home', 0, 'The red barn at Our Village at sunset'),
+    heading: 'Building a Lifelong Love of Learning, Health and Sustainability',
+    buttons: [
+      { label: 'Our programs', url: '/our-programming', style: 'accent' },
+      { label: 'Support the farm', url: '/donate', style: 'outline' },
+    ],
+  },
+  {
+    blockType: 'cardGrid',
+    columns: '3',
+    cards: [
+      { icon: 'plant', title: 'Mission', text: 'As stewards of the land, Our Village Community Center cultivates togetherness and life-long learning for all ages.' },
+      { icon: 'sun', title: 'Our Vision', text: 'A sustainable healthy community through a new paradigm of intergenerational connections.' },
+      { icon: 'people', title: 'Goals', text: 'We strive for a village-like, diverse atmosphere where the community comes to learn various skills and experience nature firsthand.' },
+    ],
+  },
+  {
+    blockType: 'quote',
+    text: 'We will use the land to teach local ecology and how we can work to preserve it.',
+    attribution: 'Annie Thomas',
+    role: 'Executive Director',
+  },
+  {
+    blockType: 'cardGrid',
+    heading: 'Our Programs',
+    columns: '2',
+    cards: [
+      { icon: 'heart', title: 'Family Support/Early Childhood', text: 'We offer new parents support and give them vital family skills during the key prevention years 0-5. We offer a variety of important family programs such as parenting classes, nutrition support, parent and child classes, etc. This provides parents a space to make community connections that build a bridge of continued support and connection to resources through all stages of childhood through adulthood.' },
+      { icon: 'book', title: 'Elders', text: 'We invite the elders of our community to offer their skills and knowledge, not just to the youth, but to all of us here at Our Village Community Center. We recognize the great gifts our senior citizens have to pass along through their life long journey and lessons. We offer a place for them to teach these skills: woodworking, farming, basket making, pottery, beekeeping, oral storytelling, etc. Here at Our Village they have a space to be active and contributing members of our community and share their wisdom and skills in a nurturing and loving atmosphere.' },
+      { icon: 'sparkle', title: 'Youth', text: 'We provide a safe space for community youth to gather and connect. A place where one can learn practical life skills and hands-on activities: textiles, woodworking, music, yoga, cooking, theater, childcare, animal care, gardening, etc. Our focus is to build healthy relationships with our youth. We aim to teach/mentor life skills and following tasks through to completion.' },
+      { icon: 'tree', title: 'Land & Farm', text: 'Stewards of our lands: community members help keep the farm running. They help with the farm animals, the orchard, and with projects around the farm. We host family work parties and seasonal gatherings/festivals.' },
+    ],
+  },
   await gallery('home', 2, 4),
   content(col('full', [h('h2', 'History'), p('The five acres that is now the Our Village Community Center once belonged to “Farmer Ray” or the late Ray Alger. He lived on the farm and would invite Annie Thomas, her children and her preschool students to visit the farm. The children would visit the farm animals, pick apples and enjoy the land. Ray enjoyed his visits from the children each week before his passing and loved to watch the children use his farm for adventure time and exploration. He was happy to know his land would be preserved for the children of the Moab community.')])),
   cta('Join us', undefined, [{ label: 'Volunteer', url: '/volunteer' }, { label: 'Donate', url: '/donate' }]),
@@ -249,7 +291,7 @@ await page('cfa', 'CFA Market', [
   ])),
 ])
 
-await page('our-days', 'Our Days', [await gallery('our-days', 0)])
+await page('our-days', 'Our Days', [await gallery('our-days', 0, undefined, 'masonry')])
 
 await page('events', 'Events at The Farm', [
   await gallery('events', 0, 1),

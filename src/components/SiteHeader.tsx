@@ -20,12 +20,12 @@ async function getItems(): Promise<Item[]> {
 
 export async function SiteHeader() {
   const items = await getItems()
-  const link = 'rounded px-3 py-2 no-underline hover:bg-surface-alt'
+  const link = 'rounded px-3 py-2 no-underline hover:bg-secondary'
 
   return (
-    <header className="border-b border-surface-alt">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <a href="/" className="font-display text-xl text-brand no-underline">
+    <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <a href="/" className="font-display text-xl text-primary no-underline">
           Our Village Community Center
         </a>
 
@@ -48,12 +48,12 @@ export async function SiteHeader() {
 
         {/* Mobile menu: a plain <details>, so it works without JavaScript */}
         <details className="relative md:hidden">
-          <summary className="cursor-pointer list-none rounded border border-brand px-3 py-2 text-brand">
+          <summary className="cursor-pointer list-none rounded border border-primary px-3 py-2 text-primary">
             Menu
           </summary>
           <nav
             aria-label="Main"
-            className="absolute right-0 z-10 mt-2 w-64 rounded-lg border border-surface-alt bg-surface p-2 shadow-lg"
+            className="absolute right-0 z-10 mt-2 w-64 rounded-lg border border-border bg-background p-2 shadow-lg"
           >
             <ul>
               {items.map((item) => (

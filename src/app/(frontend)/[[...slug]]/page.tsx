@@ -6,7 +6,10 @@ import { getPayload } from 'payload'
 import React from 'react'
 
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
+import { CardGridBlock } from '@/blocks/CardGrid/Component'
 import { DirectoryBlock } from '@/blocks/Directory/Component'
+import { HeroBlock } from '@/blocks/Hero/Component'
+import { QuoteBlock } from '@/blocks/Quote/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 
 export const dynamic = 'force-dynamic'
@@ -48,15 +51,22 @@ export default async function Page({ params }: Args) {
     notFound()
   }
 
+  const hasBanner = page.layout?.[0]?.blockType === 'hero'
+
   return (
-    <article>
-      <h1 className="font-display mb-6 text-4xl text-brand">{page.title}</h1>
+    // A banner at the top supplies the page's main heading, so skip the plain title then.
+    // The first block sits right under the header: no extra top margin.
+    <article className="[&>div:first-child]:mt-0">
+      {hasBanner ? null : <h1 className="mb-6 text-4xl sm:text-5xl">{page.title}</h1>}
       <RenderBlocks
         blocks={page.layout as never}
         blockComponents={{
           cta: CallToActionBlock as never,
           mediaBlock: MediaBlock as never,
           directory: DirectoryBlock as never,
+          hero: HeroBlock as never,
+          cardGrid: CardGridBlock as never,
+          quote: QuoteBlock as never,
         }}
       />
     </article>

@@ -159,6 +159,9 @@ export interface Page {
     | VideoBlock
     | HtmlBlock
     | ButtonBlock
+    | HeroBlock
+    | CardGridBlock
+    | QuoteBlock
     | DirectoryBlock
   )[];
   updatedAt: string;
@@ -219,6 +222,9 @@ export interface ContentBlock {
          */
         blocks?:
           | (
+              | HeroBlock
+              | CardGridBlock
+              | QuoteBlock
               | CallToActionBlock
               | MediaBlock
               | DirectoryBlock
@@ -254,19 +260,32 @@ export interface ContentBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock".
+ * via the `definition` "HeroBlock".
  */
-export interface MediaBlock {
-  images?:
+export interface HeroBlock {
+  /**
+   * A wide photo works best.
+   */
+  image?: (number | null) | Media;
+  heading: string;
+  /**
+   * One or two sentences under the heading.
+   */
+  text?: string | null;
+  buttons?:
     | {
-        image: number | Media;
-        caption?: string | null;
+        label: string;
+        /**
+         * A page address like /donate, or a full https:// link.
+         */
+        url: string;
+        style?: ('primary' | 'accent' | 'outline') | null;
         id?: string | null;
       }[]
     | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'mediaBlock';
+  blockType: 'hero';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -289,6 +308,70 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardGridBlock".
+ */
+export interface CardGridBlock {
+  /**
+   * Optional heading above the cards.
+   */
+  heading?: string | null;
+  intro?: string | null;
+  columns?: ('2' | '3' | '4') | null;
+  cards?:
+    | {
+        icon?: ('none' | 'plant' | 'leaf' | 'heart' | 'people' | 'sun' | 'tree' | 'apple' | 'book' | 'sparkle') | null;
+        title: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cardGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuoteBlock".
+ */
+export interface QuoteBlock {
+  /**
+   * The words only. Quotation marks are added for you.
+   */
+  text: string;
+  /**
+   * Who said it.
+   */
+  attribution?: string | null;
+  /**
+   * Their role or title (optional).
+   */
+  role?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quote';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock".
+ */
+export interface MediaBlock {
+  /**
+   * Tiles work best with many photos.
+   */
+  layout?: ('grid' | 'masonry') | null;
+  images?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mediaBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -485,6 +568,9 @@ export interface ContentRowBlock {
          */
         blocks?:
           | (
+              | HeroBlock
+              | CardGridBlock
+              | QuoteBlock
               | CallToActionBlock
               | MediaBlock
               | DirectoryBlock
@@ -779,6 +865,9 @@ export interface PagesSelect<T extends boolean = true> {
         video?: T | VideoBlockSelect<T>;
         html?: T | HtmlBlockSelect<T>;
         button?: T | ButtonBlockSelect<T>;
+        hero?: T | HeroBlockSelect<T>;
+        cardGrid?: T | CardGridBlockSelect<T>;
+        quote?: T | QuoteBlockSelect<T>;
         directory?: T | DirectoryBlockSelect<T>;
       };
   updatedAt?: T;
@@ -815,6 +904,9 @@ export interface ContentBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
+              hero?: T | HeroBlockSelect<T>;
+              cardGrid?: T | CardGridBlockSelect<T>;
+              quote?: T | QuoteBlockSelect<T>;
               cta?: T | CallToActionBlockSelect<T>;
               mediaBlock?: T | MediaBlockSelect<T>;
               directory?: T | DirectoryBlockSelect<T>;
@@ -843,9 +935,59 @@ export interface ContentBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock_select".
+ */
+export interface HeroBlockSelect<T extends boolean = true> {
+  image?: T;
+  heading?: T;
+  text?: T;
+  buttons?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        style?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardGridBlock_select".
+ */
+export interface CardGridBlockSelect<T extends boolean = true> {
+  heading?: T;
+  intro?: T;
+  columns?: T;
+  cards?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuoteBlock_select".
+ */
+export interface QuoteBlockSelect<T extends boolean = true> {
+  text?: T;
+  attribution?: T;
+  role?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "MediaBlock_select".
  */
 export interface MediaBlockSelect<T extends boolean = true> {
+  layout?: T;
   images?:
     | T
     | {
@@ -948,6 +1090,9 @@ export interface ContentRowBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
+              hero?: T | HeroBlockSelect<T>;
+              cardGrid?: T | CardGridBlockSelect<T>;
+              quote?: T | QuoteBlockSelect<T>;
               cta?: T | CallToActionBlockSelect<T>;
               mediaBlock?: T | MediaBlockSelect<T>;
               directory?: T | DirectoryBlockSelect<T>;

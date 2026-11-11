@@ -25,7 +25,7 @@ export async function DirectoryBlock({ source }: { source: Source }) {
           if (!items.length) return null
           return (
             <section key={area.id}>
-              <h3 className="font-display mb-2 text-xl text-brand">{area.name}</h3>
+              <h3 className="font-display mb-2 text-xl text-primary">{area.name}</h3>
               <ul className="list-disc space-y-1 pl-5">
                 {items.map((p) => (
                   <li key={p.id}>{p.title}</li>
@@ -82,15 +82,15 @@ export async function DirectoryBlock({ source }: { source: Source }) {
             <img src={imgUrl(p.logo)!} alt={imgAlt(p.logo, p.name)} className="w-full rounded-lg object-cover" />
           ) : null}
           <div className="sm:col-span-2">
-            <h3 className="font-display text-2xl text-brand">{p.name}</h3>
+            <h3 className="font-display text-2xl text-primary">{p.name}</h3>
             {p.description ? <RichText data={p.description} className="mt-2 space-y-3" /> : null}
             {p.host || p.contact ? (
-              <p className="mt-2 text-muted text-sm">
+              <p className="mt-2 text-muted-foreground text-sm">
                 {[p.host && `Host: ${p.host}`, p.contact].filter(Boolean).join(' · ')}
               </p>
             ) : null}
             {p.link ? (
-              <a href={p.link} className="mt-2 inline-block text-brand underline">
+              <a href={p.link} className="mt-2 inline-block text-primary underline">
                 Visit website
               </a>
             ) : null}
