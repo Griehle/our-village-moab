@@ -358,6 +358,10 @@ export interface QuoteBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
+  /**
+   * Tiles work best with many photos.
+   */
+  layout?: ('grid' | 'masonry') | null;
   images?:
     | {
         image: number | Media;
@@ -983,6 +987,7 @@ export interface QuoteBlockSelect<T extends boolean = true> {
  * via the `definition` "MediaBlock_select".
  */
 export interface MediaBlockSelect<T extends boolean = true> {
+  layout?: T;
   images?:
     | T
     | {

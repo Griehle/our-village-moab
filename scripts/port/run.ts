@@ -190,11 +190,11 @@ await payload.updateGlobal({
 // ---------- page layout builders ----------
 const col = (size: string, nodes: object[]) => ({ size, richText: doc(...nodes) })
 const content = (...columns: object[]) => ({ blockType: 'content', columns })
-const gallery = async (page: keyof typeof images, from: number, to?: number) => {
+const gallery = async (page: keyof typeof images, from: number, to?: number, layout: 'grid' | 'masonry' = 'grid') => {
   const urls = (images as any)[page].slice(from, to)
   const items = []
   for (const url of urls) items.push({ image: await media(url, PHOTO_ALT) })
-  return { blockType: 'mediaBlock', images: items }
+  return { blockType: 'mediaBlock', layout, images: items }
 }
 const cta = (heading: string, text: string | undefined, links: { label: string; url: string }[]) => ({
   blockType: 'cta', heading, text, links,
@@ -291,7 +291,7 @@ await page('cfa', 'CFA Market', [
   ])),
 ])
 
-await page('our-days', 'Our Days', [await gallery('our-days', 0)])
+await page('our-days', 'Our Days', [await gallery('our-days', 0, undefined, 'masonry')])
 
 await page('events', 'Events at The Farm', [
   await gallery('events', 0, 1),
