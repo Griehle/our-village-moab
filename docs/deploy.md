@@ -38,7 +38,9 @@ Vercel's disk is read-only, which is why photos cannot live with the site.
 1. **Add New → Project**, import `Griehle/our-village-moab`. Vercel needs access to that private repo.
    The framework (Next.js), install and build commands come from `vercel.json`. Leave them alone.
 2. Set the production branch to `master`.
-3. Add the environment variables below **before the first deploy**. The build stops with a clear message if media settings are missing.
+3. Add the environment variables below. `DATABASE_URL` and `PAYLOAD_SECRET` are needed for the first deploy to succeed.
+   The four `R2_*` settings can wait: without them the site builds and runs, but photo uploads are turned off and the
+   admin says so ("Photo storage is not set up yet"). Add them as soon as R2 exists, then redeploy.
 
 ## 4. Environment variables
 

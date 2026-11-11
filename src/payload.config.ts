@@ -4,7 +4,7 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 import path from 'path'
 import { layoutPlugin } from 'payload-page-layout'
-import { buildConfig } from 'payload'
+import { APIError, buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
@@ -33,9 +33,11 @@ const r2Enabled = Boolean(process.env.R2_BUCKET && process.env.R2_ENDPOINT)
 // Optional: the bucket's public address (r2.dev or a custom domain), so images skip the site.
 const r2PublicUrl = process.env.R2_PUBLIC_URL
 
-// On Vercel the disk is read-only, so uploads cannot work without R2. Fail loudly, not on first upload.
-if (process.env.VERCEL && !r2Enabled) {
-  throw new Error('Media storage is not set up: set R2_BUCKET, R2_ENDPOINT, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY.')
+// On Vercel the disk is read-only, so photo uploads cannot work without R2. The site itself still builds and
+// runs without it, so the first deploy can go out before Cloudflare is set up; uploads then say why they fail.
+const uploadsUnavailable = Boolean(process.env.VERCEL) && !r2Enabled
+if (uploadsUnavailable) {
+  console.warn('[media] R2 is not set up (R2_BUCKET, R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY): photo uploads are turned off.')
 }
 
 export default buildConfig({
@@ -68,15 +70,37 @@ export default buildConfig({
       },
     }),
     // Tidy the admin sidebar: put the layout package's collections under Content.
+    // Also stop photo uploads with a clear message when there is nowhere to store them (see above).
     (incoming) => ({
       ...incoming,
-      collections: (incoming.collections ?? []).map((collection) =>
-        ['sliders', 'flipbooks'].includes(collection.slug)
+      collections: (incoming.collections ?? []).map((collection) => {
+        if (uploadsUnavailable && ['media', 'flipbooks'].includes(collection.slug)) {
+          collection = {
+            ...collection,
+            hooks: {
+              ...collection.hooks,
+              beforeOperation: [
+                ...(collection.hooks?.beforeOperation ?? []),
+                ({ operation, req }) => {
+                  if (operation === 'create' || operation === 'update') {
+                    if (req.file) {
+                      throw new APIError(
+                        'Photo storage is not set up yet. Add the R2_* settings in Vercel (see docs/deploy.md), then try again.',
+                        503,
+                      )
+                    }
+                  }
+                },
+              ],
+            },
+          }
+        }
+        return ['sliders', 'flipbooks'].includes(collection.slug)
           ? { ...collection, admin: { ...collection.admin, group: 'Content' } }
           : collection.slug === 'users'
             ? { ...collection, admin: { ...collection.admin, group: 'Settings' } }
-            : collection,
-      ),
+            : collection
+      }),
     }),
     s3Storage({
       enabled: r2Enabled,
