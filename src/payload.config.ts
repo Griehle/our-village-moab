@@ -33,6 +33,22 @@ const r2Enabled = Boolean(process.env.R2_BUCKET && process.env.R2_ENDPOINT)
 // Optional: the bucket's public address (r2.dev or a custom domain), so images skip the site.
 const r2PublicUrl = process.env.R2_PUBLIC_URL
 
+// On Vercel, stop early and plainly if the settings are still the example values from `.env.example`.
+if (process.env.VERCEL) {
+  const databaseUrl = process.env.DATABASE_URL || ''
+  if (!databaseUrl || /@(localhost|127\.0\.0\.1)[:/]/.test(databaseUrl)) {
+    throw new Error(
+      'DATABASE_URL is missing or points at a local database. In Vercel, open Settings > Environment Variables and set it to your Neon pooled connection string.',
+    )
+  }
+  const secret = process.env.PAYLOAD_SECRET || ''
+  if (secret.length < 32 || /YOUR_SECRET/i.test(secret)) {
+    throw new Error(
+      'PAYLOAD_SECRET is missing, too short, or still the example value. Set it to a new random string of at least 32 characters (for example the output of `openssl rand -base64 32`).',
+    )
+  }
+}
+
 // On Vercel the disk is read-only, so photo uploads cannot work without R2. The site itself still builds and
 // runs without it, so the first deploy can go out before Cloudflare is set up; uploads then say why they fail.
 const uploadsUnavailable = Boolean(process.env.VERCEL) && !r2Enabled

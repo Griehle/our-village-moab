@@ -44,6 +44,10 @@ Vercel's disk is read-only, which is why photos cannot live with the site.
 
 ## 4. Environment variables
 
+> **Do not import `.env.example` into Vercel.** It holds local example values (a `localhost` database, a placeholder secret
+> and a `localhost` site address). The build now stops with a plain message if it finds them.
+> Type each value in from the table below instead.
+
 | Name | Value |
 | --- | --- |
 | `DATABASE_URL` | Neon pooled connection string |
