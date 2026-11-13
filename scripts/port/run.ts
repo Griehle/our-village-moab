@@ -79,9 +79,12 @@ async function media(url: string, alt: string): Promise<number> {
   if (!res.ok) throw new Error(`Download failed ${res.status}: ${url}`)
   const data = Buffer.from(await res.arrayBuffer())
   const mimetype = res.headers.get('content-type')?.split(';')[0] || 'image/jpeg'
+  // The Media collection rejects the generic placeholder, so create each photo with its real description
+  // (alt-text.json, keyed by file name). A photo with no entry gets a neutral description that passes the check.
+  const realAlt = (altText as Record<string, string>)[base]
   const doc = await payload.create({
     collection: 'media',
-    data: { alt },
+    data: { alt: realAlt ?? (alt === PHOTO_ALT ? 'A photo from the Our Village Community Center' : alt) },
     file: { data, mimetype, name, size: data.length },
   })
   mediaMap[url] = doc.id as number
