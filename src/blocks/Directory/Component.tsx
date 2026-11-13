@@ -3,11 +3,20 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { getPayload } from 'payload'
 import React from 'react'
 
+import { Photo } from '@/components/Photo'
+
 type Source = 'programs' | 'partners' | 'sponsors' | 'animals'
 
-type Img = { url?: string | null; alt?: string | null } | string | number | null | undefined
+type Img =
+  | { url?: string | null; alt?: string | null; width?: number | null; height?: number | null }
+  | string
+  | number
+  | null
+  | undefined
 
 const imgUrl = (m: Img) => (m && typeof m === 'object' ? (m.url ?? null) : null)
+const imgSize = (m: Img) =>
+  m && typeof m === 'object' ? { width: m.width ?? null, height: m.height ?? null } : { width: null, height: null }
 const imgAlt = (m: Img, fallback: string) => (m && typeof m === 'object' && m.alt ? m.alt : fallback)
 
 export async function DirectoryBlock({ source }: { source: Source }) {
@@ -44,8 +53,15 @@ export async function DirectoryBlock({ source }: { source: Source }) {
       <div className="grid gap-6 sm:grid-cols-3">
         {animals.docs.map((a) => (
           <figure key={a.id}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imgUrl(a.photo) ?? ''} alt={imgAlt(a.photo, a.name)} className="w-full rounded-lg object-cover" />
+            {imgUrl(a.photo) ? (
+              <Photo
+                src={imgUrl(a.photo)!}
+                alt={imgAlt(a.photo, a.name)}
+                {...imgSize(a.photo)}
+                sizes="(min-width: 640px) 33vw, 100vw"
+                className="h-auto w-full rounded-lg bg-muted object-cover"
+              />
+            ) : null}
             <figcaption className="mt-2 text-center font-medium">{a.name}</figcaption>
           </figure>
         ))}
@@ -66,8 +82,15 @@ export async function DirectoryBlock({ source }: { source: Source }) {
     return (
       <div className="flex flex-wrap items-center justify-center gap-8">
         {entries.docs.map((s) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={s.id} src={imgUrl(s.logo) ?? ''} alt={s.name} className="h-16 w-auto object-contain" />
+          imgUrl(s.logo) ? (
+            <Photo
+              key={s.id}
+              src={imgUrl(s.logo)!}
+              alt={s.name}
+              {...imgSize(s.logo)}
+              className="h-16 w-auto object-contain"
+            />
+          ) : null
         ))}
       </div>
     )
@@ -78,8 +101,13 @@ export async function DirectoryBlock({ source }: { source: Source }) {
       {entries.docs.map((p) => (
         <section key={p.id} className="grid gap-4 sm:grid-cols-3">
           {imgUrl(p.logo) ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={imgUrl(p.logo)!} alt={imgAlt(p.logo, p.name)} className="w-full rounded-lg object-cover" />
+            <Photo
+              src={imgUrl(p.logo)!}
+              alt={imgAlt(p.logo, p.name)}
+              {...imgSize(p.logo)}
+              sizes="(min-width: 640px) 33vw, 100vw"
+              className="h-auto w-full rounded-lg bg-muted object-cover"
+            />
           ) : null}
           <div className="sm:col-span-2">
             <h2 className="m-0 text-2xl">{p.name}</h2>

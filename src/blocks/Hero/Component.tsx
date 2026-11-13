@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { FillPhoto } from '@/components/Photo'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -28,8 +29,7 @@ export function HeroBlock({ image, heading, text, buttons }: Props) {
   return (
     <section className="relative isolate overflow-hidden rounded-3xl bg-primary text-white">
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={alt} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
+        <FillPhoto src={src} alt={alt} priority sizes="100vw" className="-z-20 object-cover" />
       ) : null}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/65 to-black/40" />
 
